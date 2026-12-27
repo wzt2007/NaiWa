@@ -1,4 +1,4 @@
-# 奶蛙 NaiWa（Windows）
+﻿# 奶蛙 NaiWa（Windows）
 
 奶蛙是一个 Windows 桌面 AI 伙伴项目，包含聊天、多会话、本地记忆、联网读取、MCP、PowerShell、桌面形象与文件交互等能力。当前源码对应 `capability-tools-181`。
 
@@ -25,13 +25,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Source\build.ps1
 
 ## 运行检查
 
-各检查脚本在隔离数据目录运行；不会读取奶蛙的个人配置或记忆，也不需要调用付费模型 API。例如：
+常规自动化回归脚本使用隔离数据，不读取个人聊天与记忆，也不需要付费模型 API。例如：
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Source\Checks\run-settings-ui.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Source\Checks\run-connections.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Source\Checks\run-provider.ps1
 ```
+
+`run-live-api.ps1` 是单独的真实接口检查，必须显式传入设置文件路径；它会使用其中的模型凭据，对配置的服务发送最多 3 次固定短请求（每次输出上限 64 Token），可能产生服务费用。不要把含真实密钥的设置文件提交到仓库。
 
 发布包库存检查：
 
