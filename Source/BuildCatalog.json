@@ -1,0 +1,41 @@
+﻿{
+  "version": 1,
+  "resources": {
+    "release.source": "$source",
+    "release.upgrader": "$installer",
+    "release.manual": "$manual",
+    "plugin.developer": "PluginDevelopment.txt",
+    "skin.developer": "SkinDevelopment.txt",
+    "release.config": "release.config",
+    "local.engine": "$engine",
+    "local.manifest": "LocalEngineManifest.json",
+    "app.ico": "app.ico",
+    "pet.eat": "pet-eat.png",
+    "pet.headpat": "pet-headpat.png",
+    "pet.pack": "pet-pack.png",
+    "pet.sort": "pet-sort.png",
+    "pet.restore": "pet-restore.png",
+    "spritesheet.png": "spritesheet.png",
+    "build.catalog": "BuildCatalog.json"
+  },
+  "references": [
+    "System.dll",
+    "System.Core.dll",
+    "System.Drawing.dll",
+    "System.Windows.Forms.dll",
+    "System.Net.Http.dll",
+    "System.Security.dll",
+    "System.Web.Extensions.dll",
+    "System.IO.Compression.dll",
+    "System.IO.Compression.FileSystem.dll",
+    "System.Xml.dll",
+    "System.Xml.Linq.dll",
+    "Microsoft.CSharp.dll",
+    "WPF/UIAutomationClient.dll",
+    "WPF/UIAutomationTypes.dll",
+    "WPF/WindowsBase.dll"
+  ],
+  "excludeSources": [
+    "UpgradeInstaller.cs"
+  ]
+}

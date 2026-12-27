@@ -1,0 +1,79 @@
+﻿奶蛙插件开发指南 · 格式1 · 适用版本 capability-tools-174
+
+一、从零开始
+1. 插件中心 → 开发说明 → 导出开发包。解压后阅读本说明。
+2. 选择一个示例目录，复制并编辑其中plugin.json；修改id、name和description。
+3. 插件中心 → 导入 / 编辑 → 选择该JSON → 检查格式。此步骤不安装、不执行。
+4. 安装 / 更新，检查插件权限及本次聊天能力开关，再从操作面板或聊天调用。
+5. 实际运行确认结果后，在已安装页导出插件包供别人导入。
+开发包本身不是可安装插件！导入examples下面某一个plugin.json。
+
+二、文件格式与发布
+编码UTF-8，标准JSON，不写注释、不加尾逗号。支持单独.json，或只含根目录plugin.json一个条目的.zip。不能额外塞README、子目录、脚本文件、DLL、图片或依赖；说明应单独分享，脚本写入script字符串。
+JSON UTF-8最多160000字节，导入文件最多200000字节；ZIP内plugin.json解压后最多160000字节。数字不是Token。
+不是DeepSeek Harness/DSH插件兼容层，也不直接加载VS Code扩展、DLL或HTML/JS界面。它使用声明式工具、文本技能及宿主生成的Windows表单。
+
+三、顶层字段
+format：整数1（当前解析器默认1，作者应显式填写）。
+id：插件唯一标识。同id安装为更新；更换id为另一个插件。
+name：显示名称，必填，1–80字符。
+version：版本文字，最多40字符，默认1.0.0；不做语义版本比较，较小版本号也可能覆盖，发布时自行递增。
+description：简介，必填，最多400字符。
+author：作者，可省略或空，最多100字符。
+permissions：仅powershell、mcp、web，可空，不可重复；每个工具kind都要在此声明。
+tools、skills、panels：数组，可省略（默认空），不可null；每类最多8项，至少一个工具或技能。面板不能独立存在。
+不接受未知顶层字段。请只用本说明中列出的嵌套字段；不要依赖当前反序列化器忽略未知嵌套字段的行为。
+标识规则适用于id、工具name、参数name、技能name、面板id：1–24位，以小写字母开头，后续小写字母/数字/下划线；禁止双下划线及con/prn/aux/nul/com0–com9/lpt0–lpt9。各数组内名称不能重复。所有文本禁止NUL字符。
+最多安装32个插件，总工具最多48个。
+
+四、tools工具接口
+name：工具标识。
+description：非空，最多500字符，说明用途、输入与副作用。
+kind：powershell / mcp / web。
+parameters：最多12项，每项{name,description,required,multiline}。
+  description非空，最多200字符；required默认true；multiline默认false，仅控制面板是否多行。
+  所有运行参数必须是字符串，每个最多4000字符。不接收数字、布尔、数组或对象；需要时用字符串并由脚本自行解析。必填表示必须提供键，不保证字符串非空，脚本需自行验证内容。
+  多余参数被拒绝。缺少可选参数时不注入默认值。
+script / target：用途见下。不要保存API密钥、私人路径、账户Cookie或用户记忆。
+模型看到的函数名是plugin_<插件id>__<工具name>。例如plugin_text_helper__count。
+
+五、PowerShell
+kind=powershell，permissions包含powershell，script为Windows PowerShell 5.1源码（非空，最多7000字符），target省略或空。
+宿主把参数JSON通过UTF-8/Base64解码到$PluginInput。用$PluginInput.text等属性读取，不把参数拼接成可执行代码，不使用Invoke-Expression执行用户输入。
+输出通过标准输出返回文本，建议ConvertTo-Json -Compress；可用throw报告失败。宿主回执包含进程退出信息，不能假定返回值就是裸JSON。脚本和编码后的参数合计最多12000字符，大输入即使单项未超限也可能被拒绝。
+执行需要插件powershell授权及当前聊天/任务PowerShell开启，遵循当前审批模式。以当前Windows用户权限运行，不是沙箱；权限声明不限制脚本内部访问。安装不执行脚本，也不自动安装依赖。作者应说明所需运行环境和失败提示。
+例如：$s=[string]$PluginInput.text; [pscustomobject]@{characters=$s.Length}|ConvertTo-Json -Compress
+
+六、网页与MCP
+网页：kind=web，target=read_web_page，script省略/空；参数只允许url（必填）和offset（可选），二者仍是字符串。读取走宿主网页通道及当前能力限制，不是网页点击或浏览器控制。开发包附完整示例。
+MCP：kind=mcp，script省略/空；target必须从当前已连接服务的真实工具列表复制，是mcp_开头的实际函数名，不能填服务显示名、URL或凭空猜名字。
+先连接服务 → 查看实际工具名及参数schema → 仅为能用字符串参数调用的工具编写包装。参数原样转发，不做数字/布尔/嵌套对象转换；若工具需要这些类型，本版插件包装不支持，应直接用宿主MCP功能。别人电脑的服务和工具名可能不同，分享时必须写明如何重新配置target。没有通用固定的MCP示例可在所有电脑直接运行。
+示意片段（不可直接安装）：{"name":"lookup","description":"按实际服务查询","kind":"mcp","target":"从真实工具列表复制","parameters":[{"name":"query","description":"查询文字","required":true}]}
+MCP/网页结果沿用宿主原始文本回执；失败可能抛出异常或在结果中报告错误，不能只凭工具返回就宣称成功。
+
+七、技能与面板
+skills每项{name,description,content}：说明最多240字符，正文非空最多12000字符。技能是模型按需分页读取的参考方法，不是启动脚本、不授予权限，不覆盖用户指令。可以只有技能、permissions=[]。
+panels每项{id,title,description,tool}：title最多80字符，description可空最多400字符，tool必须引用本插件的工具name。宿主按parameters生成输入框、执行/停止按钮及结果框；没有自定义绘图/HTML回调接口。
+
+八、管理、调试与生命周期
+启用且权限/宿主能力可用的工具才提供给模型。插件中心会列出不可用原因。修改已安装目录内容会导致哈希不符而拒绝加载；正确做法是编辑导出的JSON重新导入安装。
+更新同id保留旧版备份与已有权限交集；新权限默认关闭。回退后停用且权限清空，需重新授权/启用。同一插件一次只允许一个调用。
+停止、停用、撤销、卸载会取消调用，不会撤销已经产生的文件或网络副作用。宿主没有额外的插件超时字段，使用对应PowerShell/MCP/网页通道的取消与时限机制。
+日志plugin.call.begin/end/failed/cancelled关联call编号；插件层记录参数/结果哈希与长度，其他底层通道日志有各自规则，不应在参数或输出放密钥。安装和更新有plugin.install/update，导出开发包有plugin.developer_export。
+常见错误：标识非法→检查命名；缺权限→检查permissions与授权；工具不出现→检查启用及本轮能力；MCP未连接→连接并重新核对target；包无效→ZIP根目录只能一个plugin.json；格式通过仍失败→查看运行回执和对应通道日志。
+
+九、聊天接口
+manage_plugins schema：简要规范；developer_guide + offset：分页完整指南；example：文字统计示例；validate + manifest_json：仅检查格式，不安装/不运行；read_manifest读取已安装源码；install_json安装完整定义。
+也可以要求奶蛙打开插件中心来查看说明、导出开发包或选择文件。导出开发包为本地操作，不调用API。
+开发指南及模板内置程序，繁殖新生包也能在插件中心导出；不携带你的已装插件、授权、密钥或运行记录。
+
+
+十四、由奶蛙生成插件时的产品质量流程（174）
+手动导入现有插件仍保留原入口，导入和格式有效不等于质量通过。模型调用install_json时必须携带quality_id，宿主核对完整manifest与已验收候选一致。
+1. product_quality guide：读取完整字段。create固定Kind=plugin、Goal、Journey、Existing、Alternative、Decision、Limits与3至16个Scenarios；至少覆盖功能、失败恢复、使用体验，不能只写“能运行”。标准创建后不可覆写。
+2. 按目标生成manifest_json，validate检查格式，然后product_quality bind_plugin(id,text完整manifest)。不覆盖已安装版本。
+3. 需要实际试用时，在原约定加入plugin_result或plugin_reject场景：Given是参数JSON对象，Action是工具原名，Expected是完整原始工具回执或确切拒绝原因。product_quality trial_plugin运行最多4个场景，失败停止后续，同一候选最多3轮，不重放已通过场景。试用遵守本轮PowerShell/MCP/联网权限和审批；不注册插件。它不是进程安全沙箱，仍可能产生真实副作用，必须使用获准的测试资料。
+4. product_quality critique(id,text完整manifest)使用当前模型做一次独立的产品/代码样本评审。最多1800输出Token，保守预算40000；不带聊天历史或记忆，不自动重试。同候选同证据复用结果，失败后最多再请求一次。评审意见不是运行证据，有限样本不代表完整代码审查。
+5. product_quality review打开实际观察窗口；模型不能填写通过。核对评审意见，逐项记录真实效果。未验证、失败、过期证据阻止模型安装。全部批准只减少工具执行审批，不代填质量结论。
+6. manage_plugins install_json(manifest_json,quality_id)提交已验收的确切定义；任意修改均须重新绑定，旧测试与评审失效。版本更新仍保留原插件备份，新增权限不会自动继承。
+纯文本技能可用实际阅读场景验收，不必假造执行测试。对小功能用少量具体场景，不堆砌空泛表格。

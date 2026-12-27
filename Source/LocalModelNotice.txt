@@ -1,0 +1,7 @@
+Model: BAAI/bge-m3 (MIT)
+ONNX conversion: Xenova/bge-m3
+Revision: 4de13258303883538bd53b696b452bf8099f0858
+https://huggingface.co/BAAI/bge-m3
+https://huggingface.co/Xenova/bge-m3
+Quantized model SHA256: 0826f8c1ab9edf1801db86c61919d4d108e8bfc0b809ec823ad366882ff0b77d
+Runtime component licenses are included in their respective directories.

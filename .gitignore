@@ -1,0 +1,29 @@
+# Local user data and runtime files
+settings.json
+settings.*.json
+*.user
+*.suo
+*.log
+logs/
+Memory/
+FileBackups/
+
+# Local engines and large release outputs
+/local-engine.zip
+/NaiwaPet.exe
+/NaiwaPet.exe.config
+/NaiwaPet.zip
+/奶蛙-Windows-成品与源码.zip
+/UpgradeInstaller.exe
+/check-output/
+
+# Local rollback snapshots and generated build candidates
+/Backup/
+/BuildChat*/
+
+# Windows and IDE noise
+Thumbs.db
+Desktop.ini
+.vs/
+bin/
+obj/

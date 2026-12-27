@@ -1,0 +1,8 @@
+﻿Generated with built-in image_gen using the user's three-view character reference.
+Sprite sheet: pet-headpat.png, 4 columns x 2 rows, read left to right.
+Prompt:
+Use case: stylized-concept. Asset type: production desktop pet sprite sheet. Reference image is character identity and color reference only. Create ONE transparent PNG sprite sheet, exactly 4 columns by 2 rows, eight equally sized cells, no borders labels text or ground shadows. Each cell contains ONE same full-body front-facing golden yellow creature from the reference: round tall head directly merging into pear shaped torso, green eyes, small smile, creamy oval belly, long arms with dark brown fingertips, short legs brown toes. Preserve reference saturated golden color and smooth 3D shaded material. No human hand or extra characters. Animation is reaction to user's head pat: frames reading left to right then next row: 1 relaxed looking up slightly; 2 head tilts a little left eyelids soften; 3 bends knees slightly and closes eyes smiling; 4 leans into the pat with delighted closed eyes; 5 gentle tilt opposite direction closed eyes smile; 6 relaxed happy squint; 7 rises and opens green eyes; 8 original relaxed stance. Subtle coherent motion, same camera, same character scale and foot baseline in every cell. Entire character within every cell, broad transparent padding, do not crop feet or head. True transparent background, no checkerboard.
+
+132: runtime head-pat horizontal scale 0.80, centered, height and frame timing unchanged; custom skin laugh frames retain their own authored proportions. Pointer uses local vector open-grab / closed-grab cursor.
+
+134: head-pat playback 1200 ms; eight default frames at 150 ms each, six custom laugh frames at 200 ms each.

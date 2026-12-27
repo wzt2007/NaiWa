@@ -1,0 +1,3 @@
+﻿Built-in image_gen tool; reference: user supplied 三视图.png.
+Prompt: 4 columns x 2 rows, transparent, identical full-body yellow pet from reference; neutral, raise arm, point, hold pointing; mouth opens, wide open, cheeks puff, satisfied smile. Same scale and baseline; no text, borders or props.
+Source asset pet-eat.png is rendered at runtime as eight equal cells; mirrored for left-facing interaction.
